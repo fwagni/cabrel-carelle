@@ -38,7 +38,7 @@ Application web pour inviter, suivre les réponses, accueillir les invités le j
 
 ### 1. Créer la base de données Supabase
 
-1. Sur [supabase.com](https://supabase.com), créez un **nouveau projet**. L'offre gratuite permet deux projets actifs par organisation. Choisissez une région européenne (la plus proche de Douala) et notez le mot de passe.
+1. Sur [supabase.com](https://supabase.com), créez un **nouveau projet**. L'offre gratuite permet deux projets actifs par organisation. Choisissez une région européenne (la plus proche de Bafoussam) et notez le mot de passe.
 2. Ouvrez **SQL Editor > New query**, collez le contenu de `supabase/schema.sql` et cliquez **Run**.
 3. Renseignez ensuite la date du mariage et la date limite des réponses dans **Thème et paramètres**, et créez les moments de la journée dans **Programme** (ou adaptez puis exécutez `supabase/seed.sql`).
 4. Dans **Authentication > Sign In / Providers > Email**, vous pouvez désactiver **Confirm email** pour que les membres de l'équipe n'aient pas à confirmer leur adresse.
