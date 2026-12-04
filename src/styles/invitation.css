@@ -1,0 +1,1037 @@
+/* =====================================================================
+   Billet de Cabrel & Carelle
+   Concept : un billet de spectacle dont on détache le talon, puis une
+   « affiche » en colonne, alignée à gauche, rythmée par l'arche en terre
+   cuite et une bande tissée. Tout passe par les variables du modèle :
+   --stage   fond de l'écran du billet fermé
+   --page    fond de l'invitation ouverte
+   --paper   papier du billet et du talon
+   --ink     texte principal         --soft  texte secondaire
+   --accent  terre cuite (titres, chiffres, ornements)
+   --arch    remplissage de l'arche  --arch-ink  texte dans l'arche
+   --line    filets                  --weave-line  trame du motif tissé
+   ===================================================================== */
+
+.invite {
+  --stage: var(--navy);
+  --weave-line: color-mix(in srgb, var(--marine) 75%, transparent);
+  --page: var(--ivory);
+  --paper: var(--ivory);
+  --stub-paper: color-mix(in srgb, var(--sand) 45%, var(--ivory));
+  --ink: var(--navy);
+  --soft: color-mix(in srgb, var(--navy) 72%, var(--ivory));
+  --accent: var(--terra);
+  --arch: var(--terra);
+  --arch-ink: var(--ivory);
+  --line: color-mix(in srgb, var(--navy) 22%, transparent);
+  --btn: var(--navy);
+  --btn-ink: var(--ivory);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--page);
+  color: var(--ink);
+  position: relative;
+}
+.invite--center {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: var(--stage);
+  background-image: var(--weave);
+}
+.invite__loading {
+  color: var(--sand);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.4rem;
+}
+
+/* Trame tissée : un treillis de losanges très discret. */
+.invite,
+.home-stage {
+  --weave:
+    repeating-linear-gradient(45deg, transparent 0 19px, var(--weave-line) 19px 20px),
+    repeating-linear-gradient(-45deg, transparent 0 19px, var(--weave-line) 19px 20px);
+}
+
+.lang-switch {
+  position: fixed;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: 0.75rem;
+  z-index: 5;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--paper) 55%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--stage) 55%, transparent);
+  color: var(--paper);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.invite:has(.sheet) .lang-switch {
+  background: color-mix(in srgb, var(--page) 80%, transparent);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+/* L'arche : rayon horizontal 50 %, rayon vertical calculé sur le rapport largeur/hauteur. */
+.arch-shape {
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+}
+
+/* ---------- Monogramme en arche (accueil, connexion) ---------- */
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 84px;
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+  background: var(--terra);
+  color: var(--ivory);
+  box-shadow: inset 0 -6px 0 color-mix(in srgb, var(--terra) 70%, #000);
+}
+.mark__text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.9rem;
+  line-height: 1;
+  padding-top: 0.5rem;
+}
+.mark--small {
+  width: 58px;
+}
+.auth__card .mark {
+  align-self: center;
+}
+.mark--small .mark__text {
+  font-size: 1.3rem;
+}
+
+/* =====================================================================
+   1. Le billet fermé
+   ===================================================================== */
+.ticket-stage {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1.25rem;
+  padding: max(4rem, env(safe-area-inset-top)) 1.25rem max(2rem, env(safe-area-inset-bottom));
+  background: var(--stage);
+  background-image: var(--weave);
+}
+.ticket {
+  width: min(340px, 100%);
+  filter: drop-shadow(0 28px 36px rgba(0, 0, 0, 0.35));
+  animation: ticket-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes ticket-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) rotate(-2deg);
+  }
+}
+.ticket__main {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 14px 14px 0 0;
+  padding: 2rem 1.5rem 1.4rem;
+  text-align: center;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.35s ease 0.45s;
+}
+.ticket__arch {
+  width: 108px;
+  aspect-ratio: 4 / 5;
+  margin: 0 auto 1.1rem;
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+  background: var(--arch);
+  color: var(--arch-ink);
+  display: grid;
+  place-items: center;
+}
+.ticket__mono {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 2.3rem;
+  line-height: 1;
+  padding-top: 0.6rem;
+}
+.ticket__kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.85rem;
+  color: var(--soft);
+}
+.ticket__couple {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 2.45rem);
+  line-height: 1.05;
+}
+.ticket__couple em {
+  color: var(--accent);
+}
+.ticket__date {
+  margin: 0.7rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+/* Pointillés de découpe, avec deux encoches rondes sur les bords (masque). */
+.ticket__perf {
+  position: relative;
+  height: 26px;
+  background: linear-gradient(var(--paper) 50%, var(--stub-paper) 50%);
+  -webkit-mask:
+    radial-gradient(circle at 0 50%, transparent 13px, #000 13.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 13px, #000 13.5px) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 50%, transparent 13px, #000 13.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 13px, #000 13.5px) right / 51% 100% no-repeat;
+}
+.ticket__perf::after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 50%;
+  border-top: 2px dashed var(--line);
+}
+.ticket__stub {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  margin: 0;
+  padding: 1.1rem 1.5rem 1.25rem;
+  border: 0;
+  border-radius: 0 0 14px 14px;
+  background: var(--stub-paper);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transform-origin: 0 0;
+  transition: transform 0.75s cubic-bezier(0.55, 0, 0.75, 0.2), opacity 0.6s ease 0.1s;
+  animation: stub-nudge 1.1s ease 1.8s 1 both;
+}
+@keyframes stub-nudge {
+  30% {
+    transform: rotate(2.2deg);
+  }
+  55% {
+    transform: rotate(-0.6deg);
+  }
+}
+.ticket__stub:hover {
+  transform: rotate(1.4deg);
+}
+.ticket__stub:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.ticket__for {
+  font-size: 0.8rem;
+  color: var(--soft);
+}
+.ticket__names {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+.ticket__members {
+  font-size: 0.88rem;
+  color: var(--soft);
+}
+.ticket__admit {
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.ticket__cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.ticket__cta svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ticket__hint {
+  margin: 0;
+  font-weight: 500;
+  color: var(--paper);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* Le talon se détache, le billet se soulève, puis l'affiche apparaît. */
+.is-tearing .ticket__stub {
+  transform: translate(18px, 80px) rotate(10deg);
+  opacity: 0;
+  animation: none;
+}
+.is-tearing .ticket__perf::after {
+  opacity: 0;
+}
+.is-tearing .ticket__main {
+  transform: translateY(-14px);
+  opacity: 0;
+}
+.is-tearing .ticket__hint {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* =====================================================================
+   2. L'invitation ouverte : une affiche en colonne, alignée à gauche
+   ===================================================================== */
+.sheet {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: max(4.25rem, calc(env(safe-area-inset-top) + 3.5rem)) 1.25rem max(2.5rem, env(safe-area-inset-bottom));
+  text-align: left;
+}
+.sheet__block {
+  padding: 2.5rem 0 0;
+}
+.sheet__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 9vw, 2.6rem);
+  line-height: 1;
+  margin: 0 0 1.1rem;
+}
+.muted-note {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+.sheet__weave {
+  display: block;
+  width: min(260px, 70%);
+  height: 16px;
+  margin: 3rem auto 0;
+  color: var(--accent);
+}
+
+/* ---------- L'affiche ---------- */
+.poster__arch {
+  position: relative;
+  width: min(100%, 360px);
+  aspect-ratio: 4 / 5;
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+  background: var(--arch);
+  color: var(--arch-ink);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  animation: arch-rise 0.9s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+@keyframes arch-rise {
+  from {
+    transform: scaleY(0.35);
+    border-radius: 50% 50% 0 0 / 80% 80% 0 0;
+  }
+}
+.poster__date {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding-top: 12%;
+  animation: fade-up 0.6s ease 0.55s both;
+}
+.poster__weekday {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.poster__day {
+  font-family: var(--font-display);
+  font-size: clamp(7.5rem, 42vw, 10rem);
+  line-height: 0.82;
+  margin: 0.15em 0 0.1em;
+  font-variant-numeric: lining-nums;
+}
+.poster__month {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+.poster__mono {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 5rem;
+  animation: fade-up 0.6s ease 0.55s both;
+}
+.poster__weave {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 1.1rem;
+  width: 76%;
+  height: 14px;
+  color: color-mix(in srgb, var(--arch-ink) 70%, transparent);
+}
+.poster__names {
+  margin: 0;
+  padding-top: 0.3em;
+  border-top: 2px solid var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 17vw, 5.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  animation: fade-up 0.7s ease 0.75s both;
+}
+.poster__name {
+  display: block;
+}
+.poster__name + .poster__name {
+  padding-left: 0.9em;
+}
+.poster__amp {
+  font-style: italic;
+  color: var(--accent);
+}
+.poster__invite {
+  margin: 1.1rem 0 0.6rem;
+  font-size: 1.1rem;
+  max-width: 28ch;
+  animation: fade-up 0.6s ease 0.95s both;
+}
+.poster__countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--accent);
+  animation: fade-up 0.6s ease 1.05s both;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (min-width: 760px) {
+  .sheet {
+    max-width: 760px;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+  .poster {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    column-gap: 2.5rem;
+    align-items: end;
+  }
+  .poster {
+    border-bottom: 2px solid var(--ink);
+  }
+  .poster__arch {
+    grid-row: 1 / span 3;
+  }
+  .poster__names {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .poster__countdown {
+    margin-bottom: 1.25rem;
+  }
+  .sheet__block {
+    max-width: 560px;
+  }
+}
+
+/* ---------- La lettre ---------- */
+.letter__dear {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  margin-bottom: 0.8rem;
+}
+.letter__text {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  max-width: 38ch;
+}
+.letter__quote {
+  position: relative;
+  margin: 1.4rem 0;
+  padding: 0.2rem 0 0 2.6rem;
+}
+.letter__quote::before {
+  content: '“';
+  position: absolute;
+  left: 0;
+  top: -0.35rem;
+  font-family: var(--font-display);
+  font-size: 4rem;
+  line-height: 1;
+  color: var(--accent);
+}
+.letter__quote p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.3rem;
+  line-height: 1.35;
+}
+.letter__sign {
+  margin: 1.2rem 0 0;
+  text-align: right;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.45rem;
+}
+.letter__sign::before {
+  content: '';
+  display: inline-block;
+  width: 2.2rem;
+  height: 2px;
+  margin-right: 0.6rem;
+  vertical-align: middle;
+  background: var(--accent);
+}
+
+/* ---------- Le programme ---------- */
+.agenda__list {
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 0;
+}
+.stop {
+  padding: 0.5rem 0 1.6rem;
+}
+.stop__head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.stop__time {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.stop__rule {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.stop__index {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+}
+.stop__title {
+  margin: 0.45rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.65rem;
+  line-height: 1.1;
+}
+.stop__place {
+  margin-bottom: 0.4rem;
+  line-height: 1.45;
+}
+.stop__place strong {
+  font-weight: 600;
+}
+.stop__notes {
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+.stop__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--ink);
+}
+.chip:hover {
+  border-color: var(--ink);
+}
+
+/* ---------- Boutons ---------- */
+.btn-c {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid var(--btn);
+  border-radius: 4px;
+  background: var(--btn);
+  color: var(--btn-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-c--line {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.btn-c:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+@media (min-width: 520px) {
+  .btn-c {
+    width: auto;
+  }
+}
+
+/* ---------- La réponse ---------- */
+.reply__deadline {
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+.reply__all {
+  margin-bottom: 0.4rem;
+  color: var(--ink);
+  font-weight: 500;
+  min-height: 40px;
+}
+.reply__people {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.75rem 0 1.25rem;
+}
+.person {
+  margin: 0;
+  padding: 0 0 0.25rem;
+  border: 0;
+}
+/* La légende flotte pour occuper toute la largeur, avec son filet au-dessus. */
+.person__name {
+  float: left;
+  width: 100%;
+  padding: 0.9rem 0 0.3rem;
+  border-top: 2px solid var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+.tag {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  vertical-align: middle;
+}
+.person__row {
+  padding: 0.75rem 0;
+}
+.person__name + .person__row {
+  clear: both;
+}
+.person__row + .person__row {
+  border-top: 1px solid var(--line);
+}
+.person__event {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+  font-weight: 500;
+}
+.person__time {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.person__what {
+  flex: 1;
+}
+.person__row.is-todo .person__what::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+.opts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.opt + .opt {
+  border-left: 1px solid var(--ink);
+}
+.opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.opt:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.opt.is-on {
+  background: var(--btn);
+  color: var(--btn-ink);
+}
+.opt--remote.is-on {
+  background: var(--accent);
+  color: var(--ivory);
+}
+.opt--no.is-on {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.reply__progress {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: var(--soft);
+}
+.reply__bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.reply__bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+.reply__progress.is-complete {
+  color: var(--ink);
+  font-weight: 600;
+}
+.reply__status {
+  min-height: 1.5em;
+  margin-top: 0.8rem;
+  font-weight: 600;
+}
+
+/* ---------- Le talon d'entrée ---------- */
+.stub__ticket {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  padding: 1.6rem 1.25rem 1.4rem;
+  border-radius: 12px;
+  background: var(--stub-paper);
+  color: var(--navy);
+  text-align: center;
+  -webkit-mask:
+    radial-gradient(circle at 0 2.2rem, transparent 11px, #000 11.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 2.2rem, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 2.2rem, transparent 11px, #000 11.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 2.2rem, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+}
+.stub__ticket::before {
+  content: '';
+  position: absolute;
+  top: 2.2rem;
+  left: 18px;
+  right: 18px;
+  border-top: 2px dashed color-mix(in srgb, var(--navy) 25%, transparent);
+}
+.stub__qr {
+  margin-top: 1.4rem;
+  padding: 0.6rem;
+  background: #fff;
+  border-radius: 8px;
+  line-height: 0;
+}
+.stub__who {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+.stub__table {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--terra);
+}
+.stub__table span {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--navy);
+  vertical-align: middle;
+}
+.stub__hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  color: color-mix(in srgb, var(--navy) 75%, transparent);
+}
+.stub__ticket--pop {
+  animation: stub-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes stub-pop {
+  from {
+    transform: translateY(24px) rotate(-3deg);
+    opacity: 0;
+  }
+}
+@media (min-width: 460px) {
+  .stub__ticket {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    text-align: left;
+    justify-items: start;
+    padding-top: 3.4rem;
+  }
+  .stub__qr {
+    margin-top: 0;
+  }
+}
+
+/* ---------- Garder la carte, contact ---------- */
+.card-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.card-export__error {
+  width: 100%;
+  color: var(--danger);
+  font-weight: 500;
+}
+.contact p {
+  margin-bottom: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+/* ---------- Apparition au défilement ---------- */
+.reveal-on [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.reveal-on [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Fête après une réponse positive ---------- */
+.celebration {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 20;
+}
+.celebration__piece {
+  position: absolute;
+  top: -40px;
+  animation: piece-fall 2.2s cubic-bezier(0.35, 0.2, 0.6, 1) both;
+}
+.celebration__piece.tone-0 {
+  color: var(--terra);
+}
+.celebration__piece.tone-1 {
+  color: var(--sand);
+}
+.celebration__piece.tone-2 {
+  color: var(--marine);
+}
+@keyframes piece-fall {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(var(--spin));
+    opacity: 0.2;
+  }
+}
+
+/* ---------- Invitation introuvable ---------- */
+.notfound {
+  max-width: 420px;
+  padding: 2rem 1.75rem;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.notfound h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.2rem;
+  line-height: 1.05;
+}
+
+/* ---------- Page d'accueil publique ---------- */
+.home {
+  text-align: center;
+  color: var(--ivory);
+  max-width: 420px;
+}
+.home .mark {
+  margin-bottom: 1.4rem;
+}
+.home__names {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 13vw, 3.8rem);
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+.home__names em {
+  color: var(--sand);
+}
+.home__date {
+  color: var(--sand);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  margin-bottom: 2rem;
+}
+.home__text {
+  font-size: 0.95rem;
+  color: color-mix(in srgb, var(--ivory) 85%, transparent);
+}
+.home__staff {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1.5rem;
+  color: var(--ivory);
+  font-size: 0.92rem;
+}
+
+/* =====================================================================
+   Les 4 modèles
+   ===================================================================== */
+
+/* 1. Arche : papier lin, arche en terre cuite, encre marine (par défaut). */
+.tpl-arche {
+  --stage: var(--navy);
+}
+
+/* 2. Indigo : tout en bleu nuit tissé, arche terre cuite, encre ivoire. */
+.tpl-indigo {
+  --page: var(--navy);
+  --ink: var(--ivory);
+  --soft: color-mix(in srgb, var(--sand) 88%, var(--navy));
+  --line: color-mix(in srgb, var(--sand) 30%, transparent);
+  --btn: var(--sand);
+  --btn-ink: var(--navy);
+  --accent: color-mix(in srgb, var(--terra) 70%, var(--sand));
+  background-image: var(--weave);
+}
+.tpl-indigo .ticket__date,
+.tpl-indigo .ticket__admit,
+.tpl-indigo .ticket__couple em {
+  color: var(--terra);
+}
+.tpl-indigo .ticket__main,
+.tpl-indigo .ticket__stub {
+  --ink: var(--navy);
+  --soft: color-mix(in srgb, var(--navy) 72%, var(--ivory));
+  --line: color-mix(in srgb, var(--navy) 22%, transparent);
+}
+
+/* 3. Argile : papier couleur argile, arche marine, accents terre cuite. */
+.tpl-argile {
+  --stage: var(--terra);
+  --weave-line: color-mix(in srgb, var(--ivory) 22%, transparent);
+  --page: color-mix(in srgb, var(--sand) 60%, var(--ivory));
+  --paper: var(--ivory);
+  --stub-paper: color-mix(in srgb, var(--sand) 70%, var(--ivory));
+  --arch: var(--marine);
+  --arch-ink: var(--ivory);
+  --soft: color-mix(in srgb, var(--navy) 78%, var(--sand));
+}
+
+/* 4. Lin : épuré, l'arche n'est qu'un trait, le papier reste blanc cassé. */
+.tpl-lin {
+  --stage: var(--ivory);
+  --weave-line: color-mix(in srgb, var(--terra) 14%, transparent);
+  --paper: #fffdf9;
+  --stub-paper: color-mix(in srgb, var(--sand) 30%, #fffdf9);
+  --arch: transparent;
+  --arch-ink: var(--terra);
+}
+.tpl-lin .ticket {
+  filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--navy) 22%, transparent));
+}
+.tpl-lin .ticket__arch,
+.tpl-lin .poster__arch {
+  box-shadow: inset 0 0 0 2px var(--terra);
+}
+.tpl-lin .ticket__hint,
+.tpl-lin .invite__loading {
+  color: var(--soft);
+}
+.tpl-lin .lang-switch {
+  background: color-mix(in srgb, #fff 70%, transparent);
+  color: var(--navy);
+  border-color: var(--line);
+}
