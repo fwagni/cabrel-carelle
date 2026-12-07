@@ -46,9 +46,44 @@
     <meta name="twitter:image" content="/og-image.jpg" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <title>Cabrel &amp; Carelle · Invitation au mariage</title>
+    <!-- Premier affichage immédiat (avant le JavaScript) : fond bleu nuit et une arche qui respire.
+         Sur une connexion lente, l'invité voit tout de suite que son invitation arrive. -->
+    <style>
+      html,body{margin:0;background:#14213D}
+      .boot{min-height:100vh;min-height:100dvh;display:grid;place-items:center;align-content:center;gap:18px;
+        color:#EBCDB7;font:italic 1.25rem Georgia,'Times New Roman',serif;text-align:center;padding:24px;box-sizing:border-box}
+      .boot__arch{width:54px;height:68px;border-radius:50% 50% 0 0/40% 40% 0 0;background:#AE5433;
+        animation:boot 1.6s ease-in-out infinite}
+      @keyframes boot{50%{opacity:.45;transform:scaleY(.92)}}
+      @media (prefers-reduced-motion:reduce){.boot__arch{animation:none}}
+    </style>
+    <!-- Sur un lien d'invitation (/i/<jeton>), la requête part tout de suite, en parallèle
+         du téléchargement de l'application (repris par src/lib/api.ts). -->
+    <script>
+      (function () {
+        var m = location.pathname.match(/^\/i\/([^/?#]+)/);
+        var url = '%VITE_SUPABASE_URL%'.replace(/\/+$/, '');
+        var key = '%VITE_SUPABASE_ANON_KEY%';
+        if (!m || !window.fetch || url.indexOf('http') !== 0) return;
+        var track = !/[?&]preview=1(&|$)/.test(location.search);
+        window.__invite = {
+          token: decodeURIComponent(m[1]),
+          track: track,
+          promise: fetch(url + '/rest/v1/rpc/get_invitation', {
+            method: 'POST',
+            headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_token: decodeURIComponent(m[1]), p_track: track })
+          }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+          }).then(function (t) { return t ? JSON.parse(t) : null; })
+        };
+        window.__invite.promise.catch(function () {});
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot" role="status"><div class="boot__arch"></div>Cabrel &amp; Carelle</div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

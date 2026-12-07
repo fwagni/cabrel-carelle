@@ -51,7 +51,6 @@ export default function AdminLayout() {
   if (loading) return <div className="admin-loading">Chargement…</div>;
   if (!session) return <Navigate to="/admin/login" replace />;
   if (!profile || profile.role === 'pending') {
-    console.log('profile', profile);
     return (
       <div className="auth">
         <div className="auth__card">

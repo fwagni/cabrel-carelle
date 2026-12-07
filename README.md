@@ -38,6 +38,8 @@ Application web pour inviter, suivre les réponses, accueillir les invités le j
 
 ### 1. Créer la base de données Supabase
 
+> Base déjà créée ? Exécutez aussi, une fois, chaque fichier de `supabase/migrations/` qui n'a pas encore été appliqué (voir le tableau de `supabase/migrations/README.md`).
+
 1. Sur [supabase.com](https://supabase.com), créez un **nouveau projet**. L'offre gratuite permet deux projets actifs par organisation. Choisissez une région européenne (la plus proche de Bafoussam) et notez le mot de passe.
 2. Ouvrez **SQL Editor > New query**, collez le contenu de `supabase/schema.sql` et cliquez **Run**.
 3. Renseignez ensuite la date du mariage et la date limite des réponses dans **Thème et paramètres**, et créez les moments de la journée dans **Programme** (ou adaptez puis exécutez `supabase/seed.sql`).
@@ -116,6 +118,18 @@ Pour prévisualiser une invitation sans compter l'ouverture : `/i/<lien>?preview
 - WhatsApp : les messages s'ouvrent un par un, prêts à envoyer. L'envoi automatique en masse passe par l'API WhatsApp Business, qui est payante.
 - E-mail : l'application ouvre votre messagerie avec le message rempli. Un envoi automatique demanderait un service d'e-mail tiers.
 - Les polices (Instrument Serif et Figtree) sont livrées avec l'application (paquets `@fontsource`) : aucun appel à Google Fonts, et elles restent disponibles hors connexion.
+
+## Photo du couple
+
+La photo affichée dans l'invitation (sous l'affiche sur téléphone, en colonne fixe à gauche sur ordinateur) est dans `public/photos`, en trois largeurs et trois formats pour rester légère sur les réseaux mobiles :
+
+| Fichier | Largeur | Usage |
+| --- | --- | --- |
+| `couple-480.avif` / `.webp` | 480 px | petits téléphones |
+| `couple-720.avif` / `.webp` / `.jpg` | 720 px | la plupart des téléphones (≈ 30 Ko en AVIF) |
+| `couple-954.avif` / `.webp` | 954 px | ordinateurs |
+
+Pour changer de photo (format portrait, environ 3 × 4) : exportez ces fichiers depuis [squoosh.app](https://squoosh.app) (AVIF qualité ≈ 50, WebP qualité ≈ 72, JPEG qualité ≈ 78) en gardant les mêmes noms, puis mettez à jour `width`, `height`, `focus` (cadrage des visages) et `blur` (aperçu flou de 12 × 16 px en base64) dans `src/lib/photo.ts`. Pour retirer la photo : `export const COUPLE_PHOTO = null;`.
 
 ## Image d'aperçu des liens
 

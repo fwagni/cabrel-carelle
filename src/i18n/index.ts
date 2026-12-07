@@ -77,6 +77,12 @@ const fr = {
     qr: 'Scannez pour répondre · votre pass d’entrée',
   },
   contact: { question: 'Une question ?', write: 'Écrire aux mariés sur WhatsApp' },
+  portrait: { alt: '{{couple}}, main dans la main' },
+  offline: {
+    title: 'Connexion trop faible',
+    body: 'Votre invitation n’a pas pu être chargée. Vérifiez votre connexion internet, puis réessayez.',
+    retry: 'Réessayer',
+  },
   notFound: {
     title: 'Invitation introuvable',
     body: 'Ce lien n’est pas valide. Vérifiez qu’il a été copié en entier, ou demandez un nouveau lien à la personne qui vous a invité.',
@@ -168,6 +174,12 @@ const en: typeof fr = {
     qr: 'Scan to reply · your entry pass',
   },
   contact: { question: 'Any question?', write: 'Message the couple on WhatsApp' },
+  portrait: { alt: '{{couple}}, hand in hand' },
+  offline: {
+    title: 'Weak connection',
+    body: 'Your invitation could not be loaded. Check your internet connection, then try again.',
+    retry: 'Try again',
+  },
   notFound: {
     title: 'Invitation not found',
     body: 'This link is not valid. Check that it was copied in full, or ask the person who invited you for a new link.',

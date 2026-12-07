@@ -302,7 +302,7 @@ begin
   select * into v_inv from public.invitations where token = p_token;
   if not found then raise exception 'INVITATION_NOT_FOUND'; end if;
   select rsvp_deadline into v_deadline from public.settings where id = 1;
-  if v_deadline is not null and (now() at time zone 'Africa/Bafoussam')::date > v_deadline then
+  if v_deadline is not null and (now() at time zone 'Africa/Douala')::date > v_deadline then
     raise exception 'RSVP_CLOSED';
   end if;
   for a in select * from jsonb_array_elements(p_answers) loop

@@ -1,5 +1,5 @@
 import type { EventItem, Lang } from "./types";
-import { eventNotes, eventTitle } from "./format";
+import { TZ, eventNotes, eventTitle } from "./format";
 
 const stamp = (iso: string) =>
   new Date(iso)
@@ -67,7 +67,7 @@ export function googleCalendarUrl(e: EventItem, lang: Lang, couple: string) {
     dates: `${stamp(e.starts_at)}/${stamp(endOf(e))}`,
     details: details(e, lang),
     location: [e.venue_name, e.address].filter(Boolean).join(", "),
-    ctz: "Africa/Bafoussam",
+    ctz: TZ,
   });
   return `https://calendar.google.com/calendar/render?${p.toString()}`;
 }

@@ -4,6 +4,9 @@
   min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  /* Sans cela, les rangées s'étirent sur la hauteur de l'écran : sur une page courte,
+     la barre bleue du haut grandissait jusqu'à occuper un tiers de l'écran. */
+  align-content: start;
   background: var(--ivory);
 }
 
@@ -515,6 +518,15 @@ legend {
 .stats--compact {
   grid-template-columns: 1fr 1fr;
 }
+/* Téléphone : trois chiffres sur deux colonnes → le dernier prend toute la largeur (pas de trou). */
+@media (max-width: 479px) {
+  .stats:not(.stats--compact) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stats:not(.stats--compact) > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 .stat {
   background: var(--navy);
   color: var(--ivory);
@@ -930,7 +942,13 @@ legend {
   }
   .row-actions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  }
+  /* Dans une ligne qui passe à la ligne, la barre d'actions prend toute la largeur
+     (sinon la grille se réduit à une seule colonne étroite, boutons empilés). */
+  .inv-row > .row-actions,
+  .event-row > .row-actions {
+    flex: 1 1 100%;
   }
   .row-actions .more {
     grid-column: 1 / -1;

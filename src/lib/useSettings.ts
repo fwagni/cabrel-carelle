@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from './supabase';
+import { getSettings } from './api';
 import { applyTheme } from './theme';
 import type { Settings } from './types';
 
@@ -7,10 +7,10 @@ import type { Settings } from './types';
 export function useSettings() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const reload = async () => {
-    const { data } = await supabase.from('settings').select('*').eq('id', 1).maybeSingle();
+    const data = await getSettings().catch(() => null);
     if (data) {
-      setSettings(data as Settings);
-      applyTheme((data as Settings).theme);
+      setSettings(data);
+      applyTheme(data.theme);
     }
   };
   useEffect(() => {

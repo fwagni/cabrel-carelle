@@ -1,6 +1,10 @@
 import type { EventItem, Lang } from "./types";
 
-export const TZ = "Africa/Bafoussam";
+/**
+ * Fuseau horaire IANA du Cameroun (UTC+1, sans heure d'été). Il couvre tout le pays, Bafoussam compris :
+ * « Africa/Bafoussam » n'existe pas et ferait planter tout affichage de date (RangeError).
+ */
+export const TZ = "Africa/Douala";
 const locale = (lang: Lang) => (lang === "en" ? "en-GB" : "fr-FR");
 
 export function fmtLongDate(iso: string | null | undefined, lang: Lang) {

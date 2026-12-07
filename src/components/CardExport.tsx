@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { QRCodeCanvas } from 'qrcode.react';
+import { Suspense, useRef, useState } from 'react';
+import { QRCodeCanvas } from './LazyQR';
 import type { CardData } from '../lib/card';
 import { DEFAULT_THEME } from '../lib/theme';
 
@@ -19,12 +19,23 @@ export default function CardExport({ card, labels, filename, buttonClass }: { ca
   const [busy, setBusy] = useState<'pdf' | 'image' | null>(null);
   const [error, setError] = useState(false);
 
+  // Le QR code (et sa librairie) n'est créé qu'au premier clic.
+  const [wantQr, setWantQr] = useState(false);
+  const waitForQr = async () => {
+    for (let i = 0; i < 150; i++) {
+      const c = qrBox.current?.querySelector('canvas');
+      if (c) return c;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error('QR');
+  };
+
   const run = async (kind: 'pdf' | 'image') => {
-    const qr = qrBox.current?.querySelector('canvas');
-    if (!qr) return;
     setBusy(kind);
     setError(false);
+    setWantQr(true);
     try {
+      const qr = await waitForQr();
       const { renderCard, cardToPdf, cardToImage, saveFile } = await import('../lib/card');
       const canvas = await renderCard(card, qr);
       if (kind === 'pdf') await saveFile(await cardToPdf(canvas), `${filename}.pdf`);
@@ -39,7 +50,11 @@ export default function CardExport({ card, labels, filename, buttonClass }: { ca
   return (
     <div className="card-export">
       <div ref={qrBox} hidden>
-        <QRCodeCanvas value={card.url} size={660} level="M" marginSize={0} bgColor="#FFFFFF" fgColor={card.theme?.navy || DEFAULT_THEME.navy} />
+        {wantQr && (
+          <Suspense fallback={null}>
+            <QRCodeCanvas value={card.url} size={660} level="M" marginSize={0} bgColor="#FFFFFF" fgColor={card.theme?.navy || DEFAULT_THEME.navy} />
+          </Suspense>
+        )}
       </div>
       <button type="button" className={buttonClass} onClick={() => run('pdf')} disabled={busy !== null}>
         {busy === 'pdf' ? labels.working : labels.pdf}

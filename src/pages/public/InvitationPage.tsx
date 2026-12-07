@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { QRCodeSVG } from 'qrcode.react';
-import { supabase } from '../../lib/supabase';
+import { QRCodeSVG } from '../../components/LazyQR';
+import { getInvitation, rpc } from '../../lib/api';
 import { applyTheme, DEFAULT_THEME, monogram } from '../../lib/theme';
 import { dateParts, eventNotes, eventTitle, fmtLongDate, fmtTicketDate, fmtTime, joinNames, TZ } from '../../lib/format';
 import { downloadIcs, googleCalendarUrl } from '../../lib/ics';
@@ -11,6 +11,8 @@ import { addressForm, genderOf, invitationName, peopleLabel, personLabel } from 
 import type { Lang, PublicInvitation, RsvpStatus, TemplateId } from '../../lib/types';
 import { ArchGlyph, Weave } from '../../components/Ornament';
 import CardExport from '../../components/CardExport';
+import CouplePicture from '../../components/CouplePicture';
+import { COUPLE_PHOTO } from '../../lib/photo';
 
 type Answers = Record<string, RsvpStatus>;
 const key = (g: string, e: string) => `${g}:${e}`;
@@ -27,7 +29,8 @@ export default function InvitationPage() {
   const lang: Lang = i18n.language === 'en' ? 'en' : 'fr';
 
   const [data, setData] = useState<PublicInvitation | null>(null);
-  const [state, setState] = useState<'loading' | 'ok' | 'notfound'>('loading');
+  const [state, setState] = useState<'loading' | 'ok' | 'notfound' | 'offline'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const [opened, setOpened] = useState(false);
   const [tearing, setTearing] = useState(false);
   const [answers, setAnswers] = useState<Answers>({});
@@ -36,12 +39,18 @@ export default function InvitationPage() {
 
   useEffect(() => {
     (async () => {
-      const { data: res, error } = await supabase.rpc('get_invitation', { p_token: token, p_track: !preview });
-      if (error || !res) {
+      let d: PublicInvitation | null;
+      try {
+        d = await getInvitation(token, !preview);
+      } catch {
+        // Réseau coupé ou trop lent : ce n'est pas un lien invalide, on propose de réessayer.
+        setState('offline');
+        return;
+      }
+      if (!d) {
         setState('notfound');
         return;
       }
-      const d = res as PublicInvitation;
       setData(d);
       applyTheme(d.settings.theme);
       i18n.changeLanguage(localStorage.getItem('invite-lang') || d.invitation.language);
@@ -50,7 +59,7 @@ export default function InvitationPage() {
       setAnswers(initial);
       setState('ok');
     })();
-  }, [token, preview, i18n]);
+  }, [token, preview, i18n, attempt]);
 
   useEffect(() => {
     if (opened) window.scrollTo(0, 0);
@@ -66,6 +75,25 @@ export default function InvitationPage() {
     return (
       <div className="invite tpl-indigo invite--center">
         <p className="invite__loading">{t('loading')}</p>
+      </div>
+    );
+  }
+  if (state === 'offline') {
+    return (
+      <div className="invite tpl-lin invite--center">
+        <div className="notfound">
+          <h1>{t('offline.title')}</h1>
+          <p>{t('offline.body')}</p>
+          <button
+            className="btn-c"
+            onClick={() => {
+              setState('loading');
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t('offline.retry')}
+          </button>
+        </div>
       </div>
     );
   }
@@ -106,8 +134,9 @@ export default function InvitationPage() {
       {!opened ? (
         <Ticket data={data} lang={lang} invitees={invitees} tearing={tearing} onTear={tear} />
       ) : (
-        <main className="sheet" ref={sheetRef}>
+        <main className={`sheet ${COUPLE_PHOTO ? 'sheet--portrait' : ''}`} ref={sheetRef}>
           <Poster data={data} lang={lang} />
+          <Portrait couple={couple} />
           <Letter data={data} lang={lang} />
           <Agenda data={data} lang={lang} />
           <Reply data={data} token={token} lang={lang} answers={answers} setAnswers={setAnswers} preview={preview} onSaved={onSaved} />
@@ -188,6 +217,10 @@ function Ticket(props: { data: PublicInvitation; lang: Lang; invitees: string; t
         </button>
       </article>
       <p className="ticket__hint" aria-hidden="true">{t('ticket.hint')}</p>
+      {/* Téléchargement discret de la photo pendant que l'invité regarde son billet. */}
+      <div hidden>
+        <CouplePicture alt="" />
+      </div>
     </section>
   );
 }
@@ -296,6 +329,26 @@ function Poster({ data, lang }: { data: PublicInvitation; lang: Lang }) {
         </p>
       )}
     </header>
+  );
+}
+
+/**
+ * La photo des mariés dans une arche, doublée d'un filet en terre cuite décalé.
+ * Sur téléphone elle suit l'affiche, décalée à droite ; sur grand écran elle occupe la colonne
+ * de gauche et reste visible pendant la lecture.
+ */
+function Portrait({ couple }: { couple: string }) {
+  const { t } = useTranslation();
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  if (!COUPLE_PHOTO) return null;
+  return (
+    <figure className={`portrait ${ready ? 'is-ready' : ''}`}>
+      <div className="portrait__frame" style={{ backgroundImage: `url(${COUPLE_PHOTO.blur})` }}>
+        <CouplePicture className="portrait__img" alt={t('portrait.alt', { couple })} onReady={onReady} />
+      </div>
+      <Weave className="portrait__weave" count={5} />
+    </figure>
   );
 }
 
@@ -414,8 +467,11 @@ function Reply(props: {
       const [guest_id, event_id] = k.split(':');
       return { guest_id, event_id, status };
     });
-    const { error } = await supabase.rpc('submit_rsvp', { p_token: token, p_answers: payload });
-    if (error) return setStatus('error');
+    try {
+      await rpc<boolean>('submit_rsvp', { p_token: token, p_answers: payload });
+    } catch {
+      return setStatus('error');
+    }
     setAnswers(draft);
     setStatus('saved');
     onSaved(draft);
@@ -506,7 +562,9 @@ function Stub(props: { data: PublicInvitation; token: string; answers: Answers; 
       {onSite.length > 0 ? (
         <div key={pop} className={`stub__ticket ${pop ? 'stub__ticket--pop' : ''}`}>
           <div className="stub__qr">
-            <QRCodeSVG value={invitationUrl(token)} size={168} level="M" bgColor="#FFFFFF" fgColor={ink} marginSize={2} />
+            <Suspense fallback={<span className="stub__qr-wait" aria-hidden="true" />}>
+              <QRCodeSVG value={invitationUrl(token)} size={168} level="M" bgColor="#FFFFFF" fgColor={ink} marginSize={2} />
+            </Suspense>
           </div>
           <div className="stub__info">
             <p className="stub__who">{peopleLabel(onSite, lang)}</p>

@@ -50,8 +50,16 @@
 .invite,
 .home-stage {
   --weave:
-    repeating-linear-gradient(45deg, transparent 0 19px, var(--weave-line) 19px 20px),
-    repeating-linear-gradient(-45deg, transparent 0 19px, var(--weave-line) 19px 20px);
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 19px,
+      var(--weave-line) 19px 20px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 19px,
+      var(--weave-line) 19px 20px
+    );
 }
 
 .lang-switch {
@@ -73,6 +81,8 @@
   backdrop-filter: blur(6px);
 }
 .invite:has(.sheet) .lang-switch {
+  /* Sur l'invitation ouverte, le bouton reste en haut de la page : fixe, il recouvrait le texte au défilement. */
+  position: absolute;
   background: color-mix(in srgb, var(--page) 80%, transparent);
   color: var(--ink);
   border-color: var(--line);
@@ -121,7 +131,8 @@
   place-items: center;
   align-content: center;
   gap: 1.25rem;
-  padding: max(4rem, env(safe-area-inset-top)) 1.25rem max(2rem, env(safe-area-inset-bottom));
+  padding: max(4rem, env(safe-area-inset-top)) 1.25rem
+    max(2rem, env(safe-area-inset-bottom));
   background: var(--stage);
   background-image: var(--weave);
 }
@@ -142,7 +153,9 @@
   border-radius: 14px 14px 0 0;
   padding: 2rem 1.5rem 1.4rem;
   text-align: center;
-  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.35s ease 0.45s;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.35s ease 0.45s;
 }
 .ticket__arch {
   width: 108px;
@@ -190,14 +203,18 @@
   height: 26px;
   background: linear-gradient(var(--paper) 50%, var(--stub-paper) 50%);
   -webkit-mask:
-    radial-gradient(circle at 0 50%, transparent 13px, #000 13.5px) left / 51% 100% no-repeat,
-    radial-gradient(circle at 100% 50%, transparent 13px, #000 13.5px) right / 51% 100% no-repeat;
+    radial-gradient(circle at 0 50%, transparent 13px, #000 13.5px) left / 51%
+      100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 13px, #000 13.5px) right /
+      51% 100% no-repeat;
   mask:
-    radial-gradient(circle at 0 50%, transparent 13px, #000 13.5px) left / 51% 100% no-repeat,
-    radial-gradient(circle at 100% 50%, transparent 13px, #000 13.5px) right / 51% 100% no-repeat;
+    radial-gradient(circle at 0 50%, transparent 13px, #000 13.5px) left / 51%
+      100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 13px, #000 13.5px) right /
+      51% 100% no-repeat;
 }
 .ticket__perf::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 20px;
   right: 20px;
@@ -218,7 +235,9 @@
   font: inherit;
   cursor: pointer;
   transform-origin: 0 0;
-  transition: transform 0.75s cubic-bezier(0.55, 0, 0.75, 0.2), opacity 0.6s ease 0.1s;
+  transition:
+    transform 0.75s cubic-bezier(0.55, 0, 0.75, 0.2),
+    opacity 0.6s ease 0.1s;
   animation: stub-nudge 1.1s ease 1.8s 1 both;
 }
 @keyframes stub-nudge {
@@ -306,7 +325,8 @@
 .sheet {
   max-width: 560px;
   margin: 0 auto;
-  padding: max(4.25rem, calc(env(safe-area-inset-top) + 3.5rem)) 1.25rem max(2.5rem, env(safe-area-inset-bottom));
+  padding: max(4.25rem, calc(env(safe-area-inset-top) + 3.5rem)) 1.25rem
+    max(2.5rem, env(safe-area-inset-bottom));
   text-align: left;
 }
 .sheet__block {
@@ -465,6 +485,119 @@
   }
 }
 
+/* ---------- Le portrait des mariés ----------
+   Une arche « photo » doublée d'un filet en terre cuite décalé : elle répond à l'arche pleine
+   de la date sans la répéter. Sur téléphone : décalée à droite, sous l'affiche (rythme en zigzag).
+   Sur grand écran : colonne de gauche, fixe pendant la lecture (voir plus bas, min-width: 1024px). */
+.portrait {
+  /* margin: 2.75rem 0 0 auto;
+  width: min(82%, 400px);
+  padding: 0 0 0 14px; */
+}
+.portrait__frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+  background-color: var(--sand);
+  background-size: cover;
+  background-position: 50% 30%;
+}
+/* Filet décalé, derrière la photo */
+.portrait__frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: inherit;
+  transform: translate(-14px, 14px);
+  pointer-events: none;
+}
+/* Voile flou pendant le chargement, puis fondu vers la photo nette */
+.portrait__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: opacity 0.6s ease;
+}
+.portrait__img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Même arche que le cadre (l'image est dans un <picture>, « inherit » ne suffirait pas) */
+  border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.portrait.is-ready .portrait__img {
+  opacity: 1;
+}
+.portrait.is-ready .portrait__frame::after {
+  opacity: 0;
+}
+.portrait__weave {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin: 1.6rem 0 0 auto;
+  color: var(--accent);
+}
+
+/* ---------- Grand écran : la photo à gauche, l'invitation à droite ----------
+   Au lieu d'une colonne étroite perdue au milieu de l'écran, une double page :
+   le portrait reste en place pendant que l'invité lit, répond et garde son talon. */
+@media (min-width: 1024px) {
+  .sheet--portrait {
+    max-width: 1220px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 600px);
+    column-gap: clamp(3rem, 6vw, 6.5rem);
+    padding-left: clamp(2rem, 4vw, 4rem);
+    padding-right: clamp(2rem, 4vw, 4rem);
+    padding-top: 4rem;
+  }
+  .sheet--portrait > * {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .sheet--portrait > .portrait {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    align-self: start;
+    position: sticky;
+    top: 2.5rem;
+    width: min(100%, calc((100dvh - 9rem) * 0.75), 560px);
+    margin: 0 0 0 auto;
+    padding: 0 0 14px 14px;
+  }
+  .sheet--portrait > .portrait .portrait__weave {
+    margin: 1.4rem auto 0;
+    width: 50%;
+  }
+  /* L'affiche dans la colonne de droite : l'arche de la date plus petite, les prénoms à côté */
+  .sheet--portrait .poster {
+    grid-template-columns: 230px 1fr;
+    column-gap: 2rem;
+  }
+  .sheet--portrait .poster__names {
+    font-size: clamp(3.4rem, 4.6vw, 4.6rem);
+  }
+  .sheet--portrait .poster__day {
+    font-size: 7.5rem;
+  }
+  .sheet--portrait .sheet__block {
+    max-width: none;
+  }
+  .sheet--portrait .sheet__weave {
+    margin-left: 0;
+  }
+}
+
 /* ---------- La lettre ---------- */
 .letter__dear {
   font-family: var(--font-display);
@@ -484,7 +617,7 @@
   padding: 0.2rem 0 0 2.6rem;
 }
 .letter__quote::before {
-  content: '“';
+  content: "“";
   position: absolute;
   left: 0;
   top: -0.35rem;
@@ -508,7 +641,7 @@
   font-size: 1.45rem;
 }
 .letter__sign::before {
-  content: '';
+  content: "";
   display: inline-block;
   width: 2.2rem;
   height: 2px;
@@ -690,7 +823,7 @@
   flex: 1;
 }
 .person__row.is-todo .person__what::before {
-  content: '';
+  content: "";
   display: inline-block;
   width: 8px;
   height: 8px;
@@ -718,7 +851,9 @@
   font-weight: 500;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 .opt + .opt {
   border-left: 1px solid var(--ink);
@@ -787,19 +922,28 @@
   color: var(--navy);
   text-align: center;
   -webkit-mask:
-    radial-gradient(circle at 0 2.2rem, transparent 11px, #000 11.5px) left / 51% 100% no-repeat,
-    radial-gradient(circle at 100% 2.2rem, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+    radial-gradient(circle at 0 2.2rem, transparent 11px, #000 11.5px) left /
+      51% 100% no-repeat,
+    radial-gradient(circle at 100% 2.2rem, transparent 11px, #000 11.5px)
+      right / 51% 100% no-repeat;
   mask:
-    radial-gradient(circle at 0 2.2rem, transparent 11px, #000 11.5px) left / 51% 100% no-repeat,
-    radial-gradient(circle at 100% 2.2rem, transparent 11px, #000 11.5px) right / 51% 100% no-repeat;
+    radial-gradient(circle at 0 2.2rem, transparent 11px, #000 11.5px) left /
+      51% 100% no-repeat,
+    radial-gradient(circle at 100% 2.2rem, transparent 11px, #000 11.5px)
+      right / 51% 100% no-repeat;
 }
 .stub__ticket::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 2.2rem;
   left: 18px;
   right: 18px;
   border-top: 2px dashed color-mix(in srgb, var(--navy) 25%, transparent);
+}
+.stub__qr-wait {
+  display: block;
+  width: 168px;
+  height: 168px;
 }
 .stub__qr {
   margin-top: 1.4rem;
@@ -876,12 +1020,21 @@
 .reveal-on [data-reveal] {
   opacity: 0;
   transform: translateY(18px);
-  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: calc(var(--i, 0) * 80ms);
 }
 .reveal-on [data-reveal].is-visible {
   opacity: 1;
   transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ---------- Fête après une réponse positive ---------- */
@@ -1020,7 +1173,9 @@
   --arch-ink: var(--terra);
 }
 .tpl-lin .ticket {
-  filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--navy) 22%, transparent));
+  filter: drop-shadow(
+    0 18px 30px color-mix(in srgb, var(--navy) 22%, transparent)
+  );
 }
 .tpl-lin .ticket__arch,
 .tpl-lin .poster__arch {

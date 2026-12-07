@@ -11,6 +11,14 @@ Le développeur principal parle français : **réponds en français**, garde les
 - **Bilingue FR/EN côté invité.** Tout texte visible par un invité passe par `src/i18n/index.ts` (clés `fr` et `en`, l'objet `en` est typé `typeof fr`). L'espace organisateurs est en français seulement.
 - **Sécurité.** Les invités n'accèdent jamais aux tables directement : uniquement via les fonctions `get_invitation` et `submit_rsvp` (security definer, vérification du jeton). Ne jamais ajouter de policy RLS ouvrant une table au rôle `anon` (sauf `settings` en lecture).
 
+## Poids de la page invité (réseau camerounais)
+Budget actuel : ≈ 190 Ko au total pour ouvrir une invitation (JS 81 Ko + CSS 8 Ko + 3 polices 60 Ko + photo 30 Ko, compressés).
+- Les pages publiques n'importent **jamais** `lib/supabase.ts`, `auth/*`, `RequireRole` ni `qrcode.react` en direct : uniquement `lib/api.ts` et `components/LazyQR`. Vérifie après `npm run build` que `dist/assets/index-*.js` reste sous ~85 Ko gzip.
+- `index.html` lance la requête `get_invitation` avant le JavaScript (`window.__invite`, repris par `getInvitation()`), et affiche un écran d'attente en CSS en ligne.
+- Le service worker (cache hors ligne, ≈ 1 Mo) n'est enregistré que dans l'espace organisateurs (`AdminShell`).
+- Une erreur réseau n'affiche pas « Invitation introuvable » mais l'écran « Connexion trop faible » avec « Réessayer ».
+- `public/_headers` : cache d'un an pour `/assets/*` (noms à empreinte).
+
 ## Commandes
 
 - `npm run dev` : serveur local (http://localhost:5173), nécessite `.env.local` (voir `.env.example`).
@@ -27,13 +35,16 @@ React 18 + TypeScript strict + Vite 5, react-router-dom 6, @supabase/supabase-js
 ```
 src/
   App.tsx                 routes ; pages admin chargées en lazy (ne pas les importer côté invité)
+  auth/AdminShell.tsx     racine lazy de /admin : AuthProvider + enregistrement du service worker
   auth/AuthContext.tsx    session + profil (rôle, quota) ; useAuth().hasRole(...)
   i18n/index.ts           textes invités FR/EN
   lib/
-    supabase.ts           client + friendlyError() (traduit QUOTA_EXCEEDED, FORBIDDEN…)
+    api.ts                accès léger pour les invités : fetch REST (rpc, getInvitation, getSettings), supabaseConfigured
+    supabase.ts           client complet (espace organisateurs seulement) + friendlyError()
+    photo.ts              photo du couple (fichiers de public/photos, tailles, aperçu flou) ; null = pas de photo
     types.ts              types partagés (Invitation, Guest, EventItem, Settings, Theme…)
     theme.ts              DEFAULT_THEME (couleurs du mariage), PRESETS, applyTheme() → variables CSS
-    format.ts             dates en fuseau Africa/Bafoussam (UTC+1), toDoualaInput/fromDoualaInput
+    format.ts             dates en fuseau TZ = Africa/Douala (UTC+1, tout le Cameroun), toDoualaInput/fromDoualaInput
     ics.ts                export calendrier .ics + lien Google Agenda
     share.ts              liens wa.me, mailto, normalisation des numéros camerounais (+237), CSV
     offline.ts            cache IndexedDB des invités + file d'attente des pointages hors ligne
@@ -43,7 +54,8 @@ src/
   pages/public/           InvitationPage (billet à détacher → affiche : Poster, Letter, Agenda, Reply, Stub), HomePage
   pages/admin/            AdminLayout, Dashboard, InvitationsPage, EventsPage, UsersPage,
                           SettingsPage, CheckInPage, ThanksPage, LoginPage
-  components/             Modal, Scanner (demande d'autorisation caméra), CardExport, RequireRole, Ornament (ArchMark, Weave, ArchGlyph)
+  components/             Modal, Scanner (demande d'autorisation caméra), CardExport, RequireRole, Ornament (ArchMark, Weave, ArchGlyph),
+                          CouplePicture (<picture> AVIF/WebP/JPEG), LazyQR (qrcode.react chargé à la demande)
   styles/                 global.css (variables), invitation.css (modèles tpl-*), admin.css
 functions/_middleware.ts  Cloudflare Pages Function : aperçu des liens (og:image absolue, titre personnalisé pour les robots)
 scripts/og-image.html     source de public/og-image.jpg (1200×630), procédure de régénération en commentaire
@@ -78,7 +90,8 @@ supabase/
 
 - Composants fonctionnels + hooks, un fichier par page. Pas de state manager global : `useState` + appels Supabase dans la page.
 - Erreurs Supabase affichées via `friendlyError()` ; ajoute-y les nouveaux codes d'erreur levés en SQL.
-- Dates : toujours stockées en `timestamptz`, affichées avec les helpers de `lib/format.ts` (fuseau Africa/Bafoussam).
+- Dates : toujours stockées en `timestamptz`, affichées avec les helpers de `lib/format.ts` (constante `TZ`).
+- **Fuseau horaire : toujours `Africa/Douala`**, en TypeScript comme en SQL, même si le mariage a lieu à Bafoussam. C'est le seul identifiant IANA du Cameroun ; un nom inexistant (« Africa/Bafoussam ») fait planter tout affichage de date (`RangeError`, page blanche) et la fonction `submit_rsvp`. Dans les textes affichés, on peut écrire « heure de Bafoussam ».
 - Couleurs : uniquement via les variables `--navy`, `--marine`, `--terra`, `--sand`, `--ivory` (modifiables par l'admin ; clés du jsonb `settings.theme`). Dans `invitation.css`, chaque modèle `.tpl-*` redéfinit les rôles `--stage`, `--page`, `--paper`, `--stub-paper`, `--ink`, `--soft`, `--accent`, `--arch`, `--arch-ink`, `--line`, `--btn`, `--btn-ink`. Pas de couleur codée en dur.
 - Contraste : `--terra` (#AE5433) atteint 4,5:1 sur `--ivory` ; sur fond bleu nuit, ne l'utiliser que pour des textes de grande taille ou des ornements (petits textes en `--sand`).
 - Accessibilité : labels sur tous les champs, focus visible, cibles tactiles ≥ 40 px, `prefers-reduced-motion` respecté.

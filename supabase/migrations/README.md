@@ -7,3 +7,4 @@ Chaque évolution de la base se fait dans un nouveau fichier `NNN_description.sq
 | Migration | Description | Appliquée le |
 | --- | --- | --- |
 | 001 | Schéma complet (`schema.sql`) | |
+| 002 | Fuseau horaire de la date limite des réponses (`002_fix_timezone.sql`) | |

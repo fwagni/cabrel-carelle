@@ -1,11 +1,13 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { supabaseConfigured } from './lib/supabase';
+import { supabaseConfigured } from './lib/api';
 import InvitationPage from './pages/public/InvitationPage';
 import HomePage from './pages/public/HomePage';
-import RequireRole from './components/RequireRole';
 
 // L'espace organisateurs est chargé à part : les invités, sur mobile, ne téléchargent que leur invitation.
+// RequireRole lit la session : chargé avec l'espace organisateurs, pas avec les invitations.
+const RequireRole = lazy(() => import('./components/RequireRole'));
+const AdminShell = lazy(() => import('./auth/AdminShell'));
 const LoginPage = lazy(() => import('./pages/admin/LoginPage'));
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
@@ -33,15 +35,18 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/i/:token" element={<InvitationPage />} />
-        <Route path="/admin/login" element={<LoginPage />} />
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="invitations" element={<RequireRole roles={['admin', 'inviter']}><InvitationsPage /></RequireRole>} />
-          <Route path="events" element={<RequireRole roles={['admin']}><EventsPage /></RequireRole>} />
-          <Route path="users" element={<RequireRole roles={['admin']}><UsersPage /></RequireRole>} />
-          <Route path="settings" element={<RequireRole roles={['admin']}><SettingsPage /></RequireRole>} />
-          <Route path="checkin" element={<RequireRole roles={['admin', 'security']}><CheckInPage /></RequireRole>} />
-          <Route path="thanks" element={<RequireRole roles={['admin']}><ThanksPage /></RequireRole>} />
+        {/* Espace organisateurs : session, client Supabase complet et mode hors ligne, chargés à part. */}
+        <Route element={<AdminShell />}>
+          <Route path="/admin/login" element={<LoginPage />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="invitations" element={<RequireRole roles={['admin', 'inviter']}><InvitationsPage /></RequireRole>} />
+            <Route path="events" element={<RequireRole roles={['admin']}><EventsPage /></RequireRole>} />
+            <Route path="users" element={<RequireRole roles={['admin']}><UsersPage /></RequireRole>} />
+            <Route path="settings" element={<RequireRole roles={['admin']}><SettingsPage /></RequireRole>} />
+            <Route path="checkin" element={<RequireRole roles={['admin', 'security']}><CheckInPage /></RequireRole>} />
+            <Route path="thanks" element={<RequireRole roles={['admin']}><ThanksPage /></RequireRole>} />
+          </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

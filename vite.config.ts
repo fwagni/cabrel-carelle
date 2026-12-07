@@ -7,6 +7,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Pas d'enregistrement automatique : le service worker n'est installé que dans l'espace
+      // organisateurs (src/auth/AdminShell.tsx). Un invité n'a pas à télécharger toute l'application.
+      injectRegister: false,
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Cabrel & Carelle · Invitations',
@@ -21,7 +24,8 @@ export default defineConfig({
       workbox: {
         navigateFallback: '/index.html',
         // Les polices sont servies par l'application elle-même (@fontsource) et mises en cache avec elle.
-        globPatterns: ['**/*.{js,css,html,svg,woff2,jpg}'],
+        // Les images (photo du couple, aperçu des liens) ne servent pas au travail hors ligne : exclues.
+        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
       },
     }),
   ],

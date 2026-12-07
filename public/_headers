@@ -1,0 +1,9 @@
+# En-têtes de cache Cloudflare Pages.
+# Les fichiers de /assets ont un nom qui change à chaque version (empreinte) : on peut les garder un an.
+# Un invité qui rouvre son lien à l'entrée de la salle (réseau saturé) ne retélécharge alors presque rien.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Photo du couple : une semaine.
+/photos/*
+  Cache-Control: public, max-age=604800
