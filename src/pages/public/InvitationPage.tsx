@@ -13,7 +13,7 @@ import { QRCodeSVG } from "../../components/LazyQR";
 import { getInvitation, rpc } from "../../lib/api";
 import { applyTheme, DEFAULT_THEME, monogram } from "../../lib/theme";
 import {
-  dateParts,
+  //dateParts,
   eventNotes,
   eventTitle,
   fmtLongDate,
@@ -417,7 +417,7 @@ function Celebration() {
 function Poster({ data, lang }: { data: PublicInvitation; lang: Lang }) {
   const { t } = useTranslation();
   const date = data.settings.wedding_date;
-  const parts = dateParts(date, lang);
+  //const parts = dateParts(date, lang);
   let countdown = "";
   if (date) {
     const days = Math.round(
