@@ -211,7 +211,6 @@ export default function InvitationPage() {
         >
           <Portrait couple={couple} />
           <Poster data={data} lang={lang} />
-          <Portrait couple={couple} />
           <Letter data={data} lang={lang} />
           <Agenda data={data} lang={lang} />
           <Reply
