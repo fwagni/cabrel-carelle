@@ -192,6 +192,7 @@
 .admin-loading {
   padding: 3rem;
   text-align: center;
+  min-height: 100vh;
 }
 
 .stack > * + * {

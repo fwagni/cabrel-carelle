@@ -94,3 +94,51 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Écran affiché à la place d'une page blanche en cas d'erreur (components/ErrorBoundary.tsx). */
+.crash {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: var(--navy);
+}
+.crash__card {
+  width: min(100%, 440px);
+  background: var(--ivory);
+  color: var(--navy);
+  border-radius: 14px;
+  padding: 1.75rem 1.5rem;
+}
+.crash__card h1 {
+  margin: 0 0 0.5rem;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+.crash__btn {
+  margin-top: 1rem;
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--navy);
+  color: var(--ivory);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.crash__details {
+  margin-top: 1.2rem;
+  font-size: 0.85rem;
+}
+.crash__details pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #fff;
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+}

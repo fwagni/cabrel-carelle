@@ -414,7 +414,7 @@
 .poster__names {
   margin: 0;
   padding-top: 0.3em;
-  border-top: 2px solid var(--ink);
+  /* border-top: 2px solid var(--ink); */
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(3.4rem, 17vw, 5.4rem);
@@ -490,9 +490,9 @@
    de la date sans la répéter. Sur téléphone : décalée à droite, sous l'affiche (rythme en zigzag).
    Sur grand écran : colonne de gauche, fixe pendant la lecture (voir plus bas, min-width: 1024px). */
 .portrait {
-  /* margin: 2.75rem 0 0 auto;
-  width: min(82%, 400px);
-  padding: 0 0 0 14px; */
+  margin: .75rem 0 0 auto;
+  /* width: min(82%, 400px); */
+  padding: 0 0 0 14px;
 }
 .portrait__frame {
   position: relative;
@@ -504,7 +504,7 @@
 }
 /* Filet décalé, derrière la photo */
 .portrait__frame::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border: 1.5px solid var(--accent);
@@ -514,7 +514,7 @@
 }
 /* Voile flou pendant le chargement, puis fondu vers la photo nette */
 .portrait__frame::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;

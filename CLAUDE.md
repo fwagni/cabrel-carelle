@@ -19,6 +19,12 @@ Budget actuel : ≈ 190 Ko au total pour ouvrir une invitation (JS 81 Ko + CSS 8
 - Une erreur réseau n'affiche pas « Invitation introuvable » mais l'écran « Connexion trop faible » avec « Réessayer ».
 - `public/_headers` : cache d'un an pour `/assets/*` (noms à empreinte).
 
+## Pannes propres à la production (Cloudflare)
+- `components/ErrorBoundary.tsx` entoure toute l'app : jamais de page blanche, le message d'erreur exact est affiché (« Détail technique »), avec « Réparer et recharger » qui désinscrit les service workers et vide les caches.
+- Fichier JS d'une ancienne version introuvable après un déploiement (`vite:preloadError`, « dynamically imported module ») : rechargement automatique, une fois (main.tsx + ErrorBoundary).
+- Une erreur dans un chargement asynchrone doit remonter à l'ErrorBoundary (`setCrash` puis `throw` au rendu), sinon l'écran reste bloqué sur « Chargement… ».
+- Tester comme en production : `npx wrangler pages dev dist` (exécute functions/, _redirects, _headers).
+
 ## Commandes
 
 - `npm run dev` : serveur local (http://localhost:5173), nécessite `.env.local` (voir `.env.example`).
