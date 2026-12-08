@@ -1,14 +1,19 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
-import { useAuth } from '../../auth/AuthContext';
-import { downloadCsv } from '../../lib/share';
-import { eventTitle, fmtDateTime } from '../../lib/format';
-import { invitationName } from '../../lib/people';
-import type { EventItem, Invitation } from '../../lib/types';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../auth/AuthContext";
+import { downloadCsv } from "../../lib/share";
+import { downloadPdf } from "../../lib/pdf";
+import { useSettings } from "../../lib/useSettings";
+import Countdown from "../../components/Countdown";
+import StatusButton from "../../components/StatusButton";
+import { eventTitle, fmtDateTime } from "../../lib/format";
+import { invitationName } from "../../lib/people";
+import type { EventItem, Invitation } from "../../lib/types";
 
 export default function Dashboard() {
   const { profile, hasRole } = useAuth();
+  const { settings } = useSettings();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -16,8 +21,11 @@ export default function Dashboard() {
   useEffect(() => {
     (async () => {
       const [ev, inv] = await Promise.all([
-        supabase.from('events').select('*').order('starts_at'),
-        supabase.from('invitations').select('*, guests(*, rsvps(*)), invitation_events(event_id)').order('created_at', { ascending: false }),
+        supabase.from("events").select("*").order("starts_at"),
+        supabase
+          .from("invitations")
+          .select("*, guests(*, rsvps(*)), invitation_events(event_id)")
+          .order("created_at", { ascending: false }),
       ]);
       setEvents((ev.data as EventItem[]) || []);
       setInvitations((inv.data as Invitation[]) || []);
@@ -31,42 +39,73 @@ export default function Dashboard() {
   const opened = invitations.filter((i) => i.opened_at).length;
 
   const perEvent = events.map((e) => {
-    const invited = invitations.filter((i) => i.invitation_events?.some((x) => x.event_id === e.id)).flatMap((i) => i.guests || []);
+    const invited = invitations
+      .filter((i) => i.invitation_events?.some((x) => x.event_id === e.id))
+      .flatMap((i) => i.guests || []);
     let yes = 0;
     let remote = 0;
     let no = 0;
     invited.forEach((g) => {
       const r = g.rsvps?.find((x) => x.event_id === e.id);
-      if (r?.status === 'yes') yes++;
-      else if (r?.status === 'remote') remote++;
-      else if (r?.status === 'no') no++;
+      if (r?.status === "yes") yes++;
+      else if (r?.status === "remote") remote++;
+      else if (r?.status === "no") no++;
     });
-    return { e, invited: invited.length, yes, remote, no, waiting: invited.length - yes - remote - no };
+    return {
+      e,
+      invited: invited.length,
+      yes,
+      remote,
+      no,
+      waiting: invited.length - yes - remote - no,
+    };
   });
 
   const showRemote = perEvent.some((p) => p.e.stream_url || p.remote > 0);
-  const STATUS_LABEL = { yes: 'sur place', remote: 'en ligne', no: 'absent' } as const;
+  const STATUS_LABEL = {
+    yes: "sur place",
+    remote: "en ligne",
+    no: "absent",
+  } as const;
 
-  const exportCsv = () => {
-    const rows: (string | number | null)[][] = [['Invitation', 'Civilité', 'Invité', 'Enfant', 'Table', ...events.map((e) => eventTitle(e, 'fr')), 'Arrivée']];
+  const exportList = (format: "csv" | "pdf") => {
+    const rows: (string | number | null)[][] = [
+      [
+        "Invitation",
+        "Civilité",
+        "Invité",
+        "Enfant",
+        "Table",
+        ...events.map((e) => eventTitle(e, "fr")),
+        "Arrivée",
+      ],
+    ];
     invitations.forEach((i) =>
       (i.guests || []).forEach((g) =>
         rows.push([
           invitationName(i),
-          g.civility || '',
+          g.civility || "",
           g.full_name,
-          g.is_child ? 'oui' : 'non',
+          g.is_child ? "oui" : "non",
           g.table_label,
           ...events.map((e) => {
-            if (!i.invitation_events?.some((x) => x.event_id === e.id)) return 'non invité';
+            if (!i.invitation_events?.some((x) => x.event_id === e.id))
+              return "non invité";
             const r = g.rsvps?.find((x) => x.event_id === e.id);
-            return r ? STATUS_LABEL[r.status] : 'sans réponse';
+            return r ? STATUS_LABEL[r.status] : "sans réponse";
           }),
-          g.checked_in_at ? fmtDateTime(g.checked_in_at) : '',
+          g.checked_in_at ? fmtDateTime(g.checked_in_at) : "",
         ]),
       ),
     );
-    downloadCsv('invites-mariage.csv', rows);
+    if (format === "csv") downloadCsv("invites-mariage.csv", rows);
+    else
+      void downloadPdf({
+        filename: "invites-mariage.pdf",
+        title: "Liste des invités",
+        subtitle: `${guests.length} invités`,
+        rows,
+      });
   };
 
   if (!loaded) return <p className="muted">Chargement…</p>;
@@ -76,42 +115,126 @@ export default function Dashboard() {
     <div className="stack">
       <header className="page-head">
         <h1>Tableau de bord</h1>
-        {hasRole('admin', 'inviter') && <button className="btn btn--ghost" onClick={exportCsv}>Exporter la liste (CSV)</button>}
+        {hasRole("admin", "inviter", "security") && (
+          <div className="row-actions">
+            <button
+              className="btn btn--ghost"
+              onClick={() => exportList("csv")}
+            >
+              Exporter (CSV)
+            </button>
+            <button
+              className="btn btn--ghost"
+              onClick={() => exportList("pdf")}
+            >
+              Exporter (PDF)
+            </button>
+          </div>
+        )}
       </header>
 
-      {profile?.role === 'inviter' && (
+      {profile?.role === "inviter" && (
         <div className="panel">
           <p>
-            Vous avez invité <strong>{quotaUsed}</strong> personne{quotaUsed > 1 ? 's' : ''} sur un quota de{' '}
+            Vous avez invité <strong>{quotaUsed}</strong> personne
+            {quotaUsed > 1 ? "s" : ""} sur un quota de{" "}
             <strong>{profile.quota}</strong>.
           </p>
-          <div className="meter"><span style={{ width: `${Math.min(100, (quotaUsed / Math.max(1, profile.quota)) * 100)}%` }} /></div>
+          <div className="meter">
+            <span
+              style={{
+                width: `${Math.min(100, (quotaUsed / Math.max(1, profile.quota)) * 100)}%`,
+              }}
+            />
+          </div>
         </div>
       )}
 
+      {hasRole("admin") && settings?.wedding_date && (
+        <section className="panel countdown-panel">
+          <h2>Compte à rebours</h2>
+          <Countdown date={settings.wedding_date} />
+          <p className="muted">
+            Une image au format statut WhatsApp (votre photo, vos prénoms, les
+            mois et jours restants) pour faire patienter vos proches. Sur
+            téléphone, choisissez WhatsApp puis « Mon statut ».
+          </p>
+          <StatusButton
+            couple={settings.couple_names}
+            weddingDate={settings.wedding_date}
+            lang="fr"
+            theme={settings.theme}
+            className="btn"
+          />
+        </section>
+      )}
+
       <div className="stats">
-        <Stat label="Invitations" value={invitations.length} sub={`${opened} ouvertes`} />
-        <Stat label="Invités" value={guests.length} sub={`${guests.length - children} adultes, ${children} enfants`} />
-        <Stat label="Arrivés le jour J" value={present} sub={guests.length ? `${Math.round((present / guests.length) * 100)} % des invités` : '—'} />
+        <Stat
+          label="Invitations"
+          value={invitations.length}
+          sub={`${opened} ouvertes`}
+        />
+        <Stat
+          label="Invités"
+          value={guests.length}
+          sub={`${guests.length - children} adultes, ${children} enfants`}
+        />
+        <Stat
+          label="Arrivés le jour J"
+          value={present}
+          sub={
+            guests.length
+              ? `${Math.round((present / guests.length) * 100)} % des invités`
+              : "—"
+          }
+        />
       </div>
 
       <section className="panel">
         <h2>Réponses par moment de la journée</h2>
-        {perEvent.length === 0 && <p className="muted">Aucun moment créé. <Link to="/admin/events">Créer le programme</Link></p>}
+        {perEvent.length === 0 && (
+          <p className="muted">
+            Aucun moment créé.{" "}
+            <Link to="/admin/events">Créer le programme</Link>
+          </p>
+        )}
         <div className="table-wrap">
           <table className="table table--cards">
             <thead>
-              <tr><th>Moment</th><th>Invités</th><th>Sur place</th>{showRemote && <th>En ligne</th>}<th>Absents</th><th>Sans réponse</th></tr>
+              <tr>
+                <th>Moment</th>
+                <th>Invités</th>
+                <th>Sur place</th>
+                {showRemote && <th>En ligne</th>}
+                <th>Absents</th>
+                <th>Sans réponse</th>
+              </tr>
             </thead>
             <tbody>
               {perEvent.map(({ e, invited, yes, remote, no, waiting }) => (
                 <tr key={e.id}>
-                  <td className="table__title">{eventTitle(e, 'fr')}<br /><small className="muted">{fmtDateTime(e.starts_at)}</small></td>
+                  <td className="table__title">
+                    {eventTitle(e, "fr")}
+                    <br />
+                    <small className="muted">{fmtDateTime(e.starts_at)}</small>
+                  </td>
                   <td data-label="Invités">{invited}</td>
-                  <td data-label="Sur place" className="ok">{yes}</td>
-                  {showRemote && <td data-label="En ligne">{e.stream_url || remote ? remote : '—'}</td>}
+                  <td data-label="Sur place" className="ok">
+                    {yes}
+                  </td>
+                  {showRemote && (
+                    <td data-label="En ligne">
+                      {e.stream_url || remote ? remote : "—"}
+                    </td>
+                  )}
                   <td data-label="Absents">{no}</td>
-                  <td data-label="Sans réponse" className={waiting ? 'warn' : ''}>{waiting}</td>
+                  <td
+                    data-label="Sans réponse"
+                    className={waiting ? "warn" : ""}
+                  >
+                    {waiting}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -119,30 +242,50 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {hasRole('admin', 'inviter') && (
+      {hasRole("admin", "inviter") && (
         <section className="panel">
           <h2>Invitations pas encore ouvertes</h2>
           {invitations.filter((i) => !i.opened_at).length === 0 ? (
-            <p className="muted">Toutes les invitations envoyées ont été ouvertes.</p>
+            <p className="muted">
+              Toutes les invitations envoyées ont été ouvertes.
+            </p>
           ) : (
             <ul className="plain-list">
-              {invitations.filter((i) => !i.opened_at).slice(0, 12).map((i) => (
-                <li key={i.id}>{invitationName(i)} <small className="muted">({i.guests?.length || 0} pers.)</small></li>
-              ))}
+              {invitations
+                .filter((i) => !i.opened_at)
+                .slice(0, 12)
+                .map((i) => (
+                  <li key={i.id}>
+                    {invitationName(i)}{" "}
+                    <small className="muted">
+                      ({i.guests?.length || 0} pers.)
+                    </small>
+                  </li>
+                ))}
             </ul>
           )}
           <Link to="/admin/invitations">Gérer les invitations</Link>
         </section>
       )}
 
-      {hasRole('security') && (
-        <Link className="btn" to="/admin/checkin">Ouvrir l’accueil des invités</Link>
+      {hasRole("security") && (
+        <Link className="btn" to="/admin/checkin">
+          Ouvrir l’accueil des invités
+        </Link>
       )}
     </div>
   );
 }
 
-function Stat({ label, value, sub }: { label: string; value: number; sub: string }) {
+function Stat({
+  label,
+  value,
+  sub,
+}: {
+  label: string;
+  value: number;
+  sub: string;
+}) {
   return (
     <div className="stat">
       <span className="stat__value">{value}</span>

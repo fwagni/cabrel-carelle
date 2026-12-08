@@ -141,10 +141,17 @@
   color: var(--ivory);
   box-shadow: inset 3px 0 0 var(--terra);
 }
-.admin__logout {
+/* Sélecteur renforcé : sinon .btn--ghost (défini plus bas) remettait le texte en bleu nuit
+   sur le fond bleu nuit du menu, et le bouton devenait invisible. */
+.admin__drawer .admin__logout {
   margin-top: auto;
-  color: var(--sand);
-  border-color: color-mix(in srgb, var(--sand) 40%, transparent);
+  color: var(--ivory);
+  border-color: color-mix(in srgb, var(--sand) 55%, transparent);
+}
+.admin__drawer .admin__logout:hover,
+.admin__drawer .admin__logout:focus-visible {
+  background: var(--marine);
+  border-color: var(--sand);
 }
 .admin__nav {
   margin-bottom: 1.5rem;

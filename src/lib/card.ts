@@ -42,10 +42,10 @@ interface Palette {
   stubInk: string;
 }
 
-const DISPLAY = '"Instrument Serif", "Iowan Old Style", Georgia, serif';
-const BODY = '"Figtree Variable", "Figtree", "Segoe UI", system-ui, sans-serif';
+export const DISPLAY = '"Instrument Serif", "Iowan Old Style", Georgia, serif';
+export const BODY = '"Figtree Variable", "Figtree", "Segoe UI", system-ui, sans-serif';
 
-function mix(a: string, b: string, t: number) {
+export function mix(a: string, b: string, t: number) {
   const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const [x, y] = [p(a), p(b)];
   return `rgb(${x.map((v, i) => Math.round(v * t + y[i] * (1 - t))).join(',')})`;
@@ -65,7 +65,7 @@ function palette(tpl: TemplateId, t: Theme): Palette {
   }
 }
 
-async function loadFonts() {
+export async function loadFonts() {
   if (!document.fonts?.load) return;
   await Promise.all(
     ['400 100px "Instrument Serif"', 'italic 400 100px "Instrument Serif"', '400 40px "Figtree Variable"', '600 40px "Figtree Variable"'].map((f) =>
@@ -99,7 +99,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
 }
 
 /** Chemin de l'arche : demi-cercle en haut, côtés droits. */
-function archPath(x: number, y: number, w: number, h: number) {
+export function archPath(x: number, y: number, w: number, h: number) {
   const r = w / 2;
   const p = new Path2D();
   p.moveTo(x, y + h);
@@ -111,7 +111,7 @@ function archPath(x: number, y: number, w: number, h: number) {
 }
 
 /** Bande tissée : losanges pleins et creux sur un fil. */
-function weave(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, size: number, color: string) {
+export function weave(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, size: number, color: string) {
   const step = size * 3.4;
   const n = Math.max(3, Math.floor(width / step));
   const start = x + (width - n * step) / 2 + step / 2;

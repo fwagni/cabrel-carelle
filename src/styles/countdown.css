@@ -1,0 +1,130 @@
+/*
+ * Compte à rebours (components/Countdown.tsx, StatusButton.tsx) : affiche de l'invitation,
+ * billet fermé et tableau de bord. Fichier séparé, importé dans main.tsx après les autres styles.
+ */
+
+/* L'emplacement sous « ont la joie de vous inviter » (remplace l'ancienne ligne « Plus que X jours ») */
+.poster__countdown {
+  display: flex;
+  font-size: 1rem;
+  font-weight: 400;
+  color: inherit;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  margin: 0.4rem 0 0;
+  animation: fade-up 0.6s ease 1.05s both;
+}
+
+/* ---------- Compte à rebours (components/Countdown.tsx) ----------
+   Chiffres en Instrument Serif, libellés en petites capitales espacées, losange terre cuite entre les deux. */
+.countdown {
+  margin: 0;
+  color: var(--ink);
+}
+.countdown__units {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+}
+.countdown__unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+.countdown__num {
+  font-family: var(--font-display);
+  font-size: clamp(3.2rem, 14vw, 4.4rem);
+  line-height: 0.9;
+  font-variant-numeric: lining-nums;
+}
+.countdown__label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.countdown__sep {
+  width: 9px;
+  height: 9px;
+  margin: 0 1.1rem 0.55rem;
+  background: var(--accent);
+  transform: rotate(45deg);
+  align-self: flex-end;
+}
+.countdown__caption {
+  display: block;
+  margin-top: 0.45rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--soft);
+}
+.countdown--today,
+.countdown--past {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+
+/* Billet fermé : version compacte sous la date */
+.countdown--ticket {
+  margin-top: 0.55rem;
+}
+.countdown--ticket .countdown__units {
+  justify-content: center;
+}
+.countdown--ticket .countdown__num {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+.countdown--ticket .countdown__label {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+}
+.countdown--ticket .countdown__sep {
+  width: 6px;
+  height: 6px;
+  margin: 0 0.6rem 0.3rem;
+}
+.countdown--ticket .countdown__caption {
+  display: none;
+}
+.countdown--ticket.countdown--today,
+.countdown--ticket.countdown--past {
+  font-size: 1.05rem;
+}
+
+.status-btn {
+  gap: 0.55rem;
+}
+.status-btn__error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+/* Tableau de bord : compte à rebours (styles de .countdown dans invitation.css) */
+.countdown-panel {
+  --ink: var(--navy);
+  --soft: var(--marine);
+  --accent: var(--terra);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+.countdown-panel h2 {
+  margin: 0;
+}
+.countdown-panel .muted {
+  margin: 0;
+  max-width: 52ch;
+}
+.countdown-panel .status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}

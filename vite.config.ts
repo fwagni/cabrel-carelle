@@ -26,6 +26,7 @@ export default defineConfig({
         // Les polices sont servies par l'application elle-même (@fontsource) et mises en cache avec elle.
         // Les images (photo du couple, aperçu des liens) ne servent pas au travail hors ligne : exclues.
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globIgnores: ['**/html2canvas*', '**/purify*'],
       },
     }),
   ],

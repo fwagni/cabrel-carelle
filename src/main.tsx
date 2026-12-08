@@ -11,6 +11,7 @@ import '@fontsource-variable/figtree/wght.css';
 import './styles/global.css';
 import './styles/invitation.css';
 import './styles/admin.css';
+import './styles/countdown.css';
 
 applyTheme(null);
 

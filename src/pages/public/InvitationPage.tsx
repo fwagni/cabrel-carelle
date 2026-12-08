@@ -40,6 +40,8 @@ import type {
 import { ArchGlyph, Weave } from "../../components/Ornament";
 import CardExport from "../../components/CardExport";
 import CouplePicture from "../../components/CouplePicture";
+import Countdown from "../../components/Countdown";
+import StatusButton from "../../components/StatusButton";
 import { COUPLE_PHOTO } from "../../lib/photo";
 
 type Answers = Record<string, RsvpStatus>;
@@ -181,12 +183,10 @@ export default function InvitationPage() {
     if (values.includes("yes") && !reducedMotion()) setCelebrate((n) => n + 1);
     if (values.includes("yes") || values.includes("remote")) {
       requestAnimationFrame(() =>
-        document
-          .getElementById("pass")
-          ?.scrollIntoView({
-            behavior: reducedMotion() ? "auto" : "smooth",
-            block: "start",
-          }),
+        document.getElementById("pass")?.scrollIntoView({
+          behavior: reducedMotion() ? "auto" : "smooth",
+          block: "start",
+        }),
       );
     }
   };
@@ -311,6 +311,7 @@ function Ticket(props: {
               {fmtTicketDate(data.settings.wedding_date)}
             </p>
           )}
+          <Countdown date={data.settings.wedding_date} variant="ticket" />
         </div>
         <div className="ticket__perf" aria-hidden="true" />
         <button className="ticket__stub" onClick={onTear} disabled={tearing}>
@@ -418,18 +419,6 @@ function Poster({ data, lang }: { data: PublicInvitation; lang: Lang }) {
   const { t } = useTranslation();
   const date = data.settings.wedding_date;
   //const parts = dateParts(date, lang);
-  let countdown = "";
-  if (date) {
-    const days = Math.round(
-      (Date.parse(date) - Date.parse(todayDouala())) / 86400000,
-    );
-    countdown =
-      days > 0
-        ? t("hero.days", { count: days })
-        : days === 0
-          ? t("hero.today")
-          : t("hero.past");
-  }
   const [a, b] = data.settings.couple_names.split("&").map((s) => s.trim());
   return (
     <header className="poster">
@@ -454,11 +443,16 @@ function Poster({ data, lang }: { data: PublicInvitation; lang: Lang }) {
         )}
       </h1>
       <p className="poster__invite">{t("hero.invite")}</p>
-      {countdown && (
-        <p className="poster__countdown">
-          <ArchGlyph size={10} />
-          {countdown}
-        </p>
+      {date && (
+        <div className="poster__countdown">
+          <Countdown date={date} />
+          <StatusButton
+            couple={data.settings.couple_names}
+            weddingDate={date}
+            lang={lang}
+            theme={data.settings.theme}
+          />
+        </div>
       )}
     </header>
   );
